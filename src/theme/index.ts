@@ -1,21 +1,20 @@
 "use client";
 
-import { JetBrains_Mono as JBMono } from "next/font/google";
 import {
   createTheme,
   responsiveFontSizes,
   PaletteOptions
 } from "@mui/material/styles";
 
-const inter = JBMono({ subsets: ["latin"] });
+const sans = "var(--font-sans), sans-serif";
 
 export const lightPalette = {
   background: {
-    default: "#f7f7f7"
+    default: "#f3f0e8"
   },
   text: {
-    primary: "#2b3d4f",
-    secondary: "#496a88"
+    primary: "#1c1917",
+    secondary: "#5c564e"
   },
   primary: {
     main: "#2b3d4f",
@@ -59,7 +58,7 @@ const theme = responsiveFontSizes(
       ...darkPalette
     },
     typography: {
-      fontFamily: inter.style.fontFamily
+      fontFamily: sans
     },
     components: {
       MuiButton: {
@@ -85,7 +84,7 @@ export const FxThemeCreator = (
         ...options
       },
       typography: {
-        fontFamily: inter.style.fontFamily
+        fontFamily: sans
       },
       components: {
         MuiButton: {
