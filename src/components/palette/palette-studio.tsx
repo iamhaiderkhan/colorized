@@ -8,7 +8,13 @@ import Typography from "@mui/material/Typography";
 import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
-import { formatHex, formatHsl, parseHex } from "@/lib/color/convert";
+import {
+  compositeOver,
+  formatHex,
+  formatHsl,
+  parseHex,
+  readableInk
+} from "@/lib/color/convert";
 import {
   createRulePalette,
   type PaletteRole,
@@ -76,8 +82,11 @@ export function PaletteStudio() {
   };
 
   const copyPalette = () => {
-    const lines = [palette.main, palette.secondary, palette.tertiary].map(
-      (role) => `${role.title} ${role.share}%  ${formatHex(role.hex)}`
+    const lines = [palette.main, palette.secondary, palette.tertiary].flatMap(
+      (role) => [
+        `${role.title} ${role.share}%  ${formatHex(role.hex)}`,
+        ...role.shades.map((shade) => `  ${shade.percent}%  ${shade.hex}`)
+      ]
     );
     void copyText(lines.join("\n"), "all");
   };
@@ -221,6 +230,12 @@ export function PaletteStudio() {
             <Stage palette={palette} />
           </Stack>
         </Box>
+
+        <OpacityScale
+          palette={palette}
+          copied={copied}
+          onCopy={(key, value) => void copyText(value, key)}
+        />
       </Box>
     </Box>
   );
@@ -684,6 +699,127 @@ function Stage({ palette }: { palette: RulePalette }) {
           </Typography>
         </Box>
       </Box>
+    </Box>
+  );
+}
+
+function OpacityScale({
+  palette,
+  copied,
+  onCopy
+}: {
+  palette: RulePalette;
+  copied: string | null;
+  // eslint-disable-next-line no-unused-vars
+  onCopy(key: string, value: string): void;
+}) {
+  const roles = [palette.main, palette.secondary, palette.tertiary];
+
+  return (
+    <Box
+      sx={{
+        mt: { xs: 4, md: 5 },
+        bgcolor: card,
+        border: `1px solid ${line}`,
+        borderRadius: "24px",
+        p: { xs: 2, sm: 2.5 }
+      }}
+    >
+      <Eyebrow>Opacity</Eyebrow>
+      <Typography
+        sx={{
+          mt: 1.5,
+          maxWidth: 560,
+          fontSize: 15,
+          lineHeight: 1.5,
+          color: muted
+        }}
+      >
+        Steps at 10, 20, 30, 40, 50, 60, 70, 80, and 100. Lighter steps suit
+        borders, quiet fills, and hover. Keep 80 and 100 for type and solid
+        actions.
+      </Typography>
+
+      <Stack spacing={3} sx={{ mt: 3 }}>
+        {roles.map((role) => (
+          <Box key={role.name}>
+            <Stack
+              direction="row"
+              sx={{
+                alignItems: "baseline",
+                justifyContent: "space-between",
+                gap: 2,
+                mb: 1.25
+              }}
+            >
+              <Typography sx={{ fontSize: 14, fontWeight: 700 }}>
+                {role.title}
+              </Typography>
+              <Typography
+                sx={{ fontFamily: mono, fontSize: 12, letterSpacing: "0.04em" }}
+              >
+                {formatHex(role.hex)}
+              </Typography>
+            </Stack>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "repeat(9, minmax(0, 1fr))",
+                gap: 0.75
+              }}
+            >
+              {role.shades.map((shade) => {
+                const key = `${role.name}-${shade.percent}`;
+                const isCopied = copied === key;
+                const solid = compositeOver(
+                  role.hex,
+                  card,
+                  shade.percent / 100
+                );
+                const label = readableInk(solid, role.hsl.h);
+                return (
+                  <Tooltip
+                    key={shade.percent}
+                    title={isCopied ? "Copied" : shade.hex}
+                    disableFocusListener
+                    disableTouchListener
+                  >
+                    <Box
+                      component="button"
+                      type="button"
+                      aria-label={`Copy ${role.title} at ${shade.percent}% opacity`}
+                      onClick={() => onCopy(key, shade.hex)}
+                      sx={{
+                        minWidth: 0,
+                        height: { xs: 58, sm: 72 },
+                        p: 0.5,
+                        border: "none",
+                        borderRadius: "12px",
+                        cursor: "pointer",
+                        bgcolor: shade.hex,
+                        color: label,
+                        fontFamily: mono,
+                        fontSize: { xs: 10, sm: 12 },
+                        fontWeight: 500,
+                        letterSpacing: "0.02em",
+                        boxShadow: isCopied
+                          ? `inset 0 0 0 2px ${label}`
+                          : `inset 0 0 0 1px ${line}`,
+                        "&:focus-visible": {
+                          outline: `2px solid ${ink}`,
+                          outlineOffset: 2
+                        }
+                      }}
+                    >
+                      {shade.percent}
+                    </Box>
+                  </Tooltip>
+                );
+              })}
+            </Box>
+          </Box>
+        ))}
+      </Stack>
     </Box>
   );
 }

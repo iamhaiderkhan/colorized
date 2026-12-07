@@ -4,10 +4,12 @@ import {
   contrastRatio,
   hexToHsl,
   hslToHex,
+  opacityScale,
   parseHex,
   readableInk,
   relativeLuminance,
-  type Hsl
+  type Hsl,
+  type OpacityShade
 } from "./convert";
 
 export type PaletteRoleName = "main" | "secondary" | "tertiary";
@@ -21,6 +23,7 @@ export type PaletteRole = {
   hsl: Hsl;
   usage: string;
   selected: boolean;
+  shades: OpacityShade[];
 };
 
 export type RulePalette = {
@@ -284,7 +287,8 @@ function toRole(
     ink: readableInk(hex, hsl.h),
     hsl,
     usage: extra.usage,
-    selected: hex.toLowerCase() === seed.toLowerCase()
+    selected: hex.toLowerCase() === seed.toLowerCase(),
+    shades: opacityScale(hex)
   };
 }
 

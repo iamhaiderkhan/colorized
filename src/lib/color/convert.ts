@@ -168,6 +168,55 @@ export function readableInk(background: string, hue: number): string {
   return white;
 }
 
+export const OPACITY_PERCENTS = [10, 20, 30, 40, 50, 60, 70, 80, 100] as const;
+
+export type OpacityPercent = (typeof OPACITY_PERCENTS)[number];
+
+export type OpacityShade = {
+  percent: OpacityPercent;
+  hex: string;
+  rgba: string;
+};
+
+/** Eight-digit hex and rgba for each opacity step of a solid color. */
+export function opacityScale(hex: string): OpacityShade[] {
+  const parsed = parseHex(hex, true);
+  if (!parsed) {
+    throw new Error(`Invalid hex color: ${hex}`);
+  }
+  const { r, g, b } = hexToRgb(parsed);
+  const base = formatHex(parsed);
+
+  return OPACITY_PERCENTS.map((percent) => {
+    const alphaByte = Math.round((percent / 100) * 255);
+    const alpha = alphaByte.toString(16).padStart(2, "0").toUpperCase();
+    const channel = percent === 100 ? "1" : (percent / 100).toFixed(1);
+    return {
+      percent,
+      hex: `${base}${alpha}`,
+      rgba: `rgba(${r}, ${g}, ${b}, ${channel})`
+    };
+  });
+}
+
+/** Flatten a transparent color onto a solid background so text contrast can be measured. */
+export function compositeOver(
+  foreground: string,
+  background: string,
+  alpha: number
+): string {
+  const fg = hexToRgb(foreground);
+  const bg = hexToRgb(background);
+  const cover = clamp(alpha, 0, 1);
+  const mix = (front: number, back: number) =>
+    front * cover + back * (1 - cover);
+  return rgbToHex({
+    r: mix(fg.r, bg.r),
+    g: mix(fg.g, bg.g),
+    b: mix(fg.b, bg.b)
+  });
+}
+
 export function formatHex(hex: string): string {
   return hex.toUpperCase();
 }
