@@ -10,16 +10,19 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 
 import {
   compositeOver,
+  contrastRatio,
   formatHex,
   formatHsl,
   parseHex,
-  readableInk
+  readableInk,
+  type OpacityPercent
 } from "@/lib/color/convert";
 import {
   createRulePalette,
   type PaletteRole,
   type RulePalette
 } from "@/lib/color/rule-60-30-10";
+import { MatchDashboard } from "@/components/palette/match-dashboard";
 
 const PRESETS = [
   { name: "Teal", hex: "#0f766e" },
@@ -231,6 +234,8 @@ export function PaletteStudio() {
           </Stack>
         </Box>
 
+        <Examples palette={palette} />
+        <MatchDashboard palette={palette} />
         <OpacityScale
           palette={palette}
           copied={copied}
@@ -699,6 +704,322 @@ function Stage({ palette }: { palette: RulePalette }) {
           </Typography>
         </Box>
       </Box>
+    </Box>
+  );
+}
+
+function shadeOf(role: PaletteRole, percent: OpacityPercent): string {
+  return (
+    role.shades.find((shade) => shade.percent === percent)?.hex ?? role.hex
+  );
+}
+
+function inkFor(
+  role: PaletteRole,
+  percent: OpacityPercent,
+  ground: string
+): string {
+  const solid = compositeOver(role.hex, ground, percent / 100);
+  return readableInk(solid, role.hsl.h);
+}
+
+function accentOn(role: PaletteRole, ground: string): string {
+  return contrastRatio(role.hex, ground) >= 3 ? role.hex : role.ink;
+}
+
+function Examples({ palette }: { palette: RulePalette }) {
+  const { main, secondary, tertiary } = palette;
+  const selectedInk = inkFor(tertiary, 20, paper);
+  const cardInk = inkFor(secondary, 10, paper);
+
+  return (
+    <Box
+      sx={{
+        mt: { xs: 4, md: 5 },
+        bgcolor: card,
+        border: `1px solid ${line}`,
+        borderRadius: "24px",
+        p: { xs: 2, sm: 2.5 }
+      }}
+    >
+      <Eyebrow>Examples</Eyebrow>
+      <Typography
+        sx={{
+          mt: 1.5,
+          maxWidth: 560,
+          fontSize: 15,
+          lineHeight: 1.5,
+          color: muted
+        }}
+      >
+        The same main, secondary, and tertiary colors, used solid and at a lower
+        opacity.
+      </Typography>
+
+      <Box
+        sx={{
+          mt: 3,
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+          gap: 2
+        }}
+      >
+        <ExampleFrame caption="Secondary 10% fill · 30% border · 80% text">
+          <Box
+            sx={{
+              minHeight: 148,
+              borderRadius: "16px",
+              bgcolor: shadeOf(secondary, 10),
+              border: `1px solid ${shadeOf(secondary, 30)}`,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between"
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: mono,
+                fontSize: 11,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                color: shadeOf(secondary, 80)
+              }}
+            >
+              Reviews
+            </Typography>
+            <Box>
+              <Typography
+                sx={{
+                  fontFamily: display,
+                  fontSize: 42,
+                  lineHeight: 1,
+                  letterSpacing: "-0.04em",
+                  color: cardInk
+                }}
+              >
+                128
+              </Typography>
+              <Typography
+                sx={{ mt: 0.75, fontSize: 14, color: shadeOf(secondary, 80) }}
+              >
+                Waiting on the quiet field
+              </Typography>
+            </Box>
+          </Box>
+        </ExampleFrame>
+
+        <ExampleFrame caption="Tertiary 100% · 10% fill · 40% border · 80% link">
+          <Stack
+            spacing={1.5}
+            sx={{ justifyContent: "center", minHeight: 148 }}
+          >
+            <Box
+              sx={{
+                alignSelf: "flex-start",
+                bgcolor: tertiary.hex,
+                color: tertiary.ink,
+                borderRadius: 999,
+                px: 2,
+                py: 1,
+                fontWeight: 700,
+                fontSize: 14
+              }}
+            >
+              Publish palette
+            </Box>
+            <Box
+              sx={{
+                alignSelf: "flex-start",
+                bgcolor: shadeOf(tertiary, 10),
+                color: accentOn(
+                  tertiary,
+                  compositeOver(tertiary.hex, paper, 0.1)
+                ),
+                border: `1px solid ${shadeOf(tertiary, 40)}`,
+                borderRadius: 999,
+                px: 2,
+                py: 1,
+                fontWeight: 700,
+                fontSize: 14
+              }}
+            >
+              Save draft
+            </Box>
+            <Typography
+              sx={{
+                fontSize: 14,
+                fontWeight: 700,
+                color: shadeOf(tertiary, 80)
+              }}
+            >
+              View all steps
+            </Typography>
+          </Stack>
+        </ExampleFrame>
+
+        <ExampleFrame caption="Tertiary 20% selected row · 20% dividers · 100% badge">
+          <Box sx={{ minHeight: 148 }}>
+            {[
+              {
+                name: "Harbor",
+                meta: "Selected",
+                selected: true,
+                badge: false
+              },
+              {
+                name: "Field notes",
+                meta: "Draft",
+                selected: false,
+                badge: false
+              },
+              { name: "Accent", meta: "Live", selected: false, badge: true }
+            ].map((row, index, rows) => (
+              <Box
+                key={row.name}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 1,
+                  px: 1.25,
+                  py: 1.15,
+                  borderRadius: "10px",
+                  bgcolor: row.selected ? shadeOf(tertiary, 20) : "transparent",
+                  color: row.selected ? selectedInk : ink,
+                  borderBottom:
+                    row.selected || index === rows.length - 1
+                      ? "none"
+                      : `1px solid ${shadeOf(tertiary, 20)}`
+                }}
+              >
+                <Typography sx={{ fontSize: 14, fontWeight: 700 }}>
+                  {row.name}
+                </Typography>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{ alignItems: "center" }}
+                >
+                  <Typography
+                    sx={{
+                      fontSize: 12,
+                      color: row.selected ? selectedInk : muted
+                    }}
+                  >
+                    {row.meta}
+                  </Typography>
+                  {row.badge ? (
+                    <Box
+                      sx={{
+                        bgcolor: tertiary.hex,
+                        color: tertiary.ink,
+                        borderRadius: 999,
+                        px: 0.9,
+                        py: 0.25,
+                        fontSize: 11,
+                        fontWeight: 700
+                      }}
+                    >
+                      New
+                    </Box>
+                  ) : null}
+                </Stack>
+              </Box>
+            ))}
+          </Box>
+        </ExampleFrame>
+
+        <ExampleFrame caption="Main 100% field · Secondary 20% card · Tertiary 100% action">
+          <Box
+            sx={{
+              minHeight: 148,
+              borderRadius: "16px",
+              bgcolor: main.hex,
+              color: main.ink,
+              border: `1px solid ${shadeOf(secondary, 30)}`,
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between"
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: display,
+                fontSize: 28,
+                lineHeight: 1.05,
+                letterSpacing: "-0.03em"
+              }}
+            >
+              Field notes
+            </Typography>
+            <Box
+              sx={{
+                mt: 1.5,
+                borderRadius: "12px",
+                bgcolor: shadeOf(secondary, 20),
+                color: inkFor(secondary, 20, main.hex),
+                p: 1.5,
+                fontSize: 14,
+                lineHeight: 1.45
+              }}
+            >
+              A supporting block inside the 60% field.
+            </Box>
+            <Box
+              sx={{
+                mt: 1.5,
+                alignSelf: "flex-start",
+                bgcolor: tertiary.hex,
+                color: tertiary.ink,
+                borderRadius: 999,
+                px: 1.75,
+                py: 0.8,
+                fontSize: 13,
+                fontWeight: 700
+              }}
+            >
+              Open
+            </Box>
+          </Box>
+        </ExampleFrame>
+      </Box>
+    </Box>
+  );
+}
+
+function ExampleFrame({
+  caption,
+  children
+}: {
+  caption: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Box
+      sx={{ display: "flex", flexDirection: "column", gap: 1.25, minWidth: 0 }}
+    >
+      <Box
+        sx={{
+          borderRadius: "18px",
+          border: `1px solid ${line}`,
+          bgcolor: paper,
+          p: 1.5
+        }}
+      >
+        {children}
+      </Box>
+      <Typography
+        sx={{
+          fontFamily: mono,
+          fontSize: 11,
+          letterSpacing: "0.03em",
+          color: muted
+        }}
+      >
+        {caption}
+      </Typography>
     </Box>
   );
 }
