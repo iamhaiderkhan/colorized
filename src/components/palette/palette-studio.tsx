@@ -23,6 +23,7 @@ import {
   type RulePalette
 } from "@/lib/color/rule-60-30-10";
 import { MatchDashboard } from "@/components/palette/match-dashboard";
+import { ProjectDrafts } from "@/components/palette/project-drafts";
 
 const PRESETS = [
   { name: "Teal", hex: "#0f766e" },
@@ -237,6 +238,11 @@ export function PaletteStudio() {
         <Examples palette={palette} />
         <MatchDashboard palette={palette} />
         <OpacityScale
+          palette={palette}
+          copied={copied}
+          onCopy={(key, value) => void copyText(value, key)}
+        />
+        <ProjectDrafts
           palette={palette}
           copied={copied}
           onCopy={(key, value) => void copyText(value, key)}
