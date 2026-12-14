@@ -23,6 +23,7 @@ import {
   type RulePalette
 } from "@/lib/color/rule-60-30-10";
 import { MatchDashboard } from "@/components/palette/match-dashboard";
+import { PublicMatchScreen } from "@/components/palette/public-match-screen";
 import { ProjectDrafts } from "@/components/palette/project-drafts";
 
 const PRESETS = [
@@ -237,6 +238,7 @@ export function PaletteStudio() {
 
         <Examples palette={palette} />
         <MatchDashboard palette={palette} />
+        <PublicMatchScreen palette={palette} />
         <OpacityScale
           palette={palette}
           copied={copied}
