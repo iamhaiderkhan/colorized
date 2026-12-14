@@ -14,7 +14,30 @@ import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import { useThemeToggle } from "@/hooks/use-theme-toggle";
 
-export const Header: React.FC = () => {
+type HeaderProps = {
+  tone?: string;
+  surface?: string;
+};
+
+function toggleSx(tone?: string) {
+  if (!tone) {
+    return undefined;
+  }
+  const border = `color-mix(in srgb, ${tone} 35%, transparent)`;
+  return {
+    "& .MuiToggleButton-root": {
+      color: tone,
+      borderColor: border
+    },
+    "& .MuiToggleButton-root.Mui-disabled": {
+      color: tone,
+      borderColor: border,
+      opacity: 1
+    }
+  };
+}
+
+export const Header: React.FC<HeaderProps> = ({ tone, surface }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const { selectedTheme, themeToggle } = useThemeToggle();
@@ -30,24 +53,24 @@ export const Header: React.FC = () => {
         py: 2,
         gap: isMobile ? 1 : 2,
         position: isMobile ? "sticky" : undefined,
-        backgroundColor: theme.palette.background.default,
+        color: tone ?? theme.palette.text.primary,
+        backgroundColor: surface ?? theme.palette.background.default,
         zIndex: 1000,
         top: isMobile ? 0 : undefined
       }}
     >
       <Box>
-        <Typography variant="h6" fontWeight="bold">
-          Nextjs-Typescript-MUI-Redux-Toolkit-Template
+        <Typography variant="h6" fontWeight="bold" color="inherit">
+          Colorized
         </Typography>
         <Divider orientation="horizontal" flexItem />
-        <Typography variant="caption">
-          Setup Nextjs, MUI, Redux-Toolkit, ESLint, Prettier, and Husky with
-          Typescript
+        <Typography variant="caption" color="inherit">
+          60 · 30 · 10 palettes
         </Typography>
       </Box>
       <Box>
         {isMobile ? (
-          <ToggleButtonGroup size="small">
+          <ToggleButtonGroup size="small" sx={toggleSx(tone)}>
             {selectedTheme.name === "light" ? (
               <ToggleButton value={0} onClick={activeDarkTheme}>
                 <LightModeIcon />
@@ -61,7 +84,7 @@ export const Header: React.FC = () => {
             ) : null}
           </ToggleButtonGroup>
         ) : (
-          <ToggleButtonGroup size="small">
+          <ToggleButtonGroup size="small" sx={toggleSx(tone)}>
             <ToggleButton
               disabled={selectedTheme.name === "light"}
               value={0}
